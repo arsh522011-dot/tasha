@@ -1,0 +1,6 @@
+# Netlify configuration file for React SPA deployment
+# Redirects all traffic to index.html for React Router compatibility
+[[redirects]]
+  from = "/*"
+  status = 200
+  to = "/index.html"

@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A luxury perfume product.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the perfume." },
+        "description": { "type": "string", "description": "Detailed description of the fragrance." },
+        "price": { "type": "string", "description": "Price with currency symbol." },
+        "image": { "type": "string", "description": "URL to the product image." },
+        "category": { "type": "string", "description": "Category like 'Floral', 'Woody', etc." },
+        "rating": { "type": "number", "description": "Product rating out of 5." },
+        "stock": { "type": "number", "description": "Available inventory." }
+      },
+      "required": ["name", "price", "image"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "Unique order identifier." },
+        "customerName": { "type": "string", "description": "Full name of the customer." },
+        "customerEmail": { "type": "string", "description": "Email address of the customer." },
+        "customerPhone": { "type": "string", "description": "Phone number of the customer." },
+        "shippingAddress": { "type": "string", "description": "Physical delivery address." },
+        "items": { "type": "array", "description": "List of items purchased." },
+        "totalAmount": { "type": "number", "description": "Total price of the order." },
+        "status": { "type": "string", "enum": ["placed", "confirmed", "packed", "shipped", "delivered"], "description": "Current status of the order." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the order was placed." },
+        "paymentMethod": { "type": "string", "enum": ["upi", "razorpay", "cod"], "description": "Method used for payment." }
+      },
+      "required": ["orderId", "customerName", "customerEmail", "items", "totalAmount", "status", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A bespoke customer concierge inquiry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the inquirer." },
+        "email": { "type": "string", "description": "Inquirer contact email address." },
+        "phone": { "type": "string", "description": "Optional contact phone number." },
+        "message": { "type": "string", "description": "Message content detailing the inquiry." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the inquiry was submitted." }
+      },
+      "required": ["name", "email", "message"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of perfumes available for sale."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of customer orders."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Collection of customer concierge inquiries."
+    }
+  }
+}

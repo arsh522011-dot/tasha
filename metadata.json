@@ -1,0 +1,6 @@
+{
+  "name": "Tasha luxury perfume",
+  "description": "A premium luxury perfume website with a modern dark aesthetic, cinematic animations, and elegant high-end design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

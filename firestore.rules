@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Primitives
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    
+    function incoming() { 
+      return request.resource.data; 
+    }
+    
+    function existing() { 
+      return resource.data; 
+    }
+    
+    function isSignedIn() { 
+      return request.auth != null; 
+    }
+    
+    function isVerified() { 
+      return isSignedIn() && (
+        request.auth.uid == 'rIMBjWYRNjeVfppfI8aaopnJZUA2' || 
+        ('email_verified' in request.auth.token && request.auth.token.email_verified == true)
+      ); 
+    }
+    
+    function isAdmin() { 
+      return isSignedIn() && (
+        request.auth.uid == 'rIMBjWYRNjeVfppfI8aaopnJZUA2' || 
+        (
+          'email' in request.auth.token && (
+            request.auth.token.email.matches('(?i)^arsh522011@gmail\\.com$')
+          )
+        )
+      ); 
+    }
+
+    // Validation Blueprint: Product
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() <= 200
+        && data.price is string && data.price.size() <= 50
+        && data.image is string && data.image.size() <= 1000
+        && (data.get('category', '') is string)
+        && (data.get('rating', 0) is number)
+        && (data.get('stock', 0) is number)
+        && (data.get('description', '') is string);
+    }
+
+    // Validation Blueprint: Order
+    function isValidOrder(data) {
+      return data.orderId is string && data.orderId.size() <= 50
+        && data.customerName is string && data.customerName.size() <= 100
+        && data.customerEmail is string && data.customerEmail.size() <= 100
+        && data.customerPhone is string && data.customerPhone.size() <= 50
+        && data.shippingAddress is string && data.shippingAddress.size() <= 1000
+        && data.items is list && data.items.size() <= 50
+        && data.totalAmount is number
+        && data.status in ['placed', 'confirmed', 'packed', 'shipped', 'delivered']
+        && data.paymentMethod in ['upi', 'razorpay', 'cod']
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: Inquiry
+    function isValidInquiry(data) {
+      return data.name is string && data.name.size() <= 150
+        && data.email is string && data.email.size() <= 150
+        && (data.get('phone', '') is string) && (data.get('phone', '').size() <= 150)
+        && data.message is string && data.message.size() <= 3000
+        && (data.get('createdAt', request.time) is timestamp);
+    }
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Products Collection
+    match /products/{productId} {
+      allow read, get, list: if true; // Publicly viewable
+      allow create, update: if isAdmin() && isValidProduct(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Orders Collection
+    match /orders/{orderId} {
+      allow get: if true; 
+      allow list: if isAdmin() || (isSignedIn() && 'email' in request.auth.token && resource.data.get('customerEmail', '') == request.auth.token.email);
+      
+      allow create: if isValidOrder(incoming()) 
+                     && incoming().orderId == orderId
+                     && incoming().createdAt == request.time
+                     && incoming().status == 'placed';
+      
+      allow update: if (isAdmin() && isValidOrder(incoming())) 
+                    || (
+                      isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+                    );
+      
+      allow delete: if isAdmin();
+    }
+
+    // Inquiries Collection
+    match /inquiries/{inquiryId} {
+      allow create: if isValidInquiry(incoming());
+      allow get, list, read, update, delete: if isAdmin();
+    }
+  }
+}
